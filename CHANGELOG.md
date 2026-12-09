@@ -2,6 +2,18 @@
 
 Alle nennenswerten Änderungen an BananaCraft. Neueste Version oben.
 
+## 3.1.0
+
+- **Neuer Reiter „Gildenbank" (zusammen mit BananaBank).** Oben links im Katalog gibt es jetzt die Reiter „Katalog" und „Gildenbank". Der Reiter zeigt, was sich aus dem **freien Bestand der Gildenbank** (Bankbestand minus Reservierungen offener Anfragen) herstellen lässt:
+  - **Sofort herstellbar** (mit „bis zu N×") oder **Fast herstellbar** (1–2 Materialien fehlen, die fehlenden werden angezeigt).
+  - Es erscheinen nur Rezepte, für die es in der Gilde einen **bekannten Crafter** gibt (online = grün, „online/gesamt" rechts). „Nur online" filtert weiter.
+  - **Händlerware zählt als vorhanden** (Garne, Phiolen, Flussmittel, Färbemittel, einige Kochzutaten), im Tooltip mit Hinweis „beim Händler kaufbar".
+  - Anzeige „Stand: vor X, N Bank(en)" aus dem BananaBank-Abgleich.
+  - **Klick** legt die Materialien für 1× in den BananaBank-Warenkorb und öffnet BananaBank (die BananaBank-Regeln für Rang/Qualität gelten dabei weiter); **Shift-Klick** öffnet wie gewohnt Details und Crafter zum Anflüstern.
+- BananaBank ist nur eine **weiche Abhängigkeit**: ohne BananaBank bleibt der Reiter leer und erklärt das, alles andere funktioniert unverändert. BananaBank wird nicht verändert.
+- Noch nicht enthalten: Verzauberungen (deren Materialien kennt der Katalog nur als Namen aus dem Client) sowie Sammelberufe.
+- Die Liste der Händler-Materialien (`VENDOR_REAGENTS` in `BananaCraft_Browser.lua`) ist von Hand gepflegt und kann unvollständig sein.
+
 ## 3.0.7
 
 - **Deutsche Namen jetzt auch für Verzauberungen und weitere Zauber** (Armschiene, Brust, Umhang, Handschuhe, Stiefel, Waffe, Schild, Öle, Zauberstäbe, Runenruten, …). Die Tabelle `BananaCraft_DeNames.lua` hat damit 1307 Einträge. Crafter mit deutschem Client erscheinen damit auch bei Verzauberungen, egal in welcher Sprache der Betrachter spielt.
