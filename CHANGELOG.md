@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen an BananaCraft. Neueste Version oben.
 
+## 3.1.1
+
+- **Fix: Kästchen statt Zeichen im Rezept-Fenster.** Häkchen, Kreuz und Trennlinie („✓ ✗ ━") gibt es in der Schrift des Spiels nicht und erschienen als Kästchen. Jetzt einfache ASCII-Zeichen (OK / x / Linie).
+
 ## 3.1.0
 
 - **Neuer Reiter „Gildenbank" (zusammen mit BananaBank).** Oben links im Katalog gibt es jetzt die Reiter „Katalog" und „Gildenbank". Der Reiter zeigt, was sich aus dem **freien Bestand der Gildenbank** (Bankbestand minus Reservierungen offener Anfragen) herstellen lässt:
