@@ -2,6 +2,10 @@
 
 Alle nennenswerten Änderungen an BananaCraft. Neueste Version oben.
 
+## 3.1.2
+
+- **Ein Addon für beide Clients.** Derselbe Download läuft jetzt im 1.12er Client und im Forever-Client, das Addon erkennt selbst, wo es läuft. Im 1.12er Client ändert sich an der Bedienung nichts. Es sind neue Dateien dabei: WoW nach dem Update einmal ganz neu starten.
+
 ## 3.1.1
 
 - **Fix: Kästchen statt Zeichen im Rezept-Fenster.** Häkchen, Kreuz und Trennlinie („✓ ✗ ━") gibt es in der Schrift des Spiels nicht und erschienen als Kästchen. Jetzt einfache ASCII-Zeichen (OK / x / Linie).

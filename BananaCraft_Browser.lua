@@ -112,13 +112,13 @@ local function localNameOf(r)
   local nm = nil
   if kind == "e" or kind == "s" then
     if not BCRAFT_NameTip then
-      BCRAFT_NameTip = CreateFrame("GameTooltip", "BCRAFT_NameTip", nil, "GameTooltipTemplate")
+      BCRAFT_NameTip = BBCreateFrame("GameTooltip", "BCRAFT_NameTip", nil, "GameTooltipTemplate")
     end
     BCRAFT_NameTip:SetOwner(UIParent, "ANCHOR_NONE")
     BCRAFT_NameTip:ClearLines()
     local ok = pcall(function() BCRAFT_NameTip:SetHyperlink("enchant:" .. id) end)
     if ok then
-      local fs = getglobal("BCRAFT_NameTipTextLeft1")
+      local fs = BBGetGlobal("BCRAFT_NameTipTextLeft1")
       nm = fs and fs:GetText() or nil
       if nm == "" then nm = nil end
     end
@@ -428,7 +428,7 @@ end
 -- ------------------------------------------------------------------
 local function ensureCacheTip()
   if not BCRAFT_CacheTip then
-    BCRAFT_CacheTip = CreateFrame("GameTooltip", "BCRAFT_CacheTip", nil, "GameTooltipTemplate")
+    BCRAFT_CacheTip = BBCreateFrame("GameTooltip", "BCRAFT_CacheTip", nil, "GameTooltipTemplate")
     BCRAFT_CacheTip:SetOwner(UIParent, "ANCHOR_NONE")
   end
   return BCRAFT_CacheTip
@@ -553,7 +553,7 @@ local reagentCache = {}
 local function clientReagents(spellID)
   if reagentCache[spellID] ~= nil then return reagentCache[spellID] or nil end
   if not scanTip then
-    scanTip = CreateFrame("GameTooltip", "BCRAFT_ScanTip", nil, "GameTooltipTemplate")
+    scanTip = BBCreateFrame("GameTooltip", "BCRAFT_ScanTip", nil, "GameTooltipTemplate")
   end
   scanTip:SetOwner(UIParent, "ANCHOR_NONE")
   scanTip:ClearLines()
@@ -562,12 +562,12 @@ local function clientReagents(spellID)
   if ok then
     local label = SPELL_REAGENTS or "Reagents: "
     for i = 2, scanTip:NumLines() do
-      local fs = getglobal("BCRAFT_ScanTipTextLeft" .. i)
+      local fs = BBGetGlobal("BCRAFT_ScanTipTextLeft" .. i)
       local txt = fs and fs:GetText()
       if txt and string.sub(txt, 1, string.len(label)) == label then
         result = {}
         local list = string.sub(txt, string.len(label) + 1)
-        for part in string.gfind(list, "[^,]+") do
+        for part in BBgfind(list, "[^,]+") do
           local nm = string.gsub(part, "^%s+", "")
           nm = string.gsub(nm, "%s+$", "")
           local cnt = 1
@@ -821,17 +821,17 @@ local function backdrop(frame, small)
 end
 
 local function checkbox(name, text, x, onClick)
-  local cb = CreateFrame("CheckButton", name, f, "UICheckButtonTemplate")
+  local cb = BBCreateFrame("CheckButton", name, f, "UICheckButtonTemplate")
   cb:SetWidth(22)
   cb:SetHeight(22)
   cb:SetPoint("TOPLEFT", f, "TOPLEFT", x, -42)
-  getglobal(name .. "Text"):SetText(text)
+  BBGetGlobal(name .. "Text"):SetText(text)
   cb:SetScript("OnClick", function() onClick(this:GetChecked() and true or false) end)
   return cb
 end
 
 local function buildWindow()
-  f = CreateFrame("Frame", "BCRAFT_BrowserFrame", UIParent)
+  f = BBCreateFrame("Frame", "BCRAFT_BrowserFrame", UIParent)
   BCRAFT_Browser = f
   f:SetWidth(800)
   f:SetHeight(560)
@@ -851,12 +851,12 @@ local function buildWindow()
   title:SetText(T("CAT_TITLE", "BananaCraft - Catalog"))
   f.title = title
 
-  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  local close = BBCreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -6)
 
   -- Sprache (EN / DE) und Einstellungen oben rechts
   local function langButton(code, label, anchorTo, x)
-    local b = CreateFrame("Button", nil, f)
+    local b = BBCreateFrame("Button", nil, f)
     b:SetWidth(22)
     b:SetHeight(16)
     b:SetPoint("RIGHT", anchorTo, "LEFT", x, 0)
@@ -872,7 +872,7 @@ local function buildWindow()
     return b
   end
 
-  local gearBtn = CreateFrame("Button", nil, f)
+  local gearBtn = BBCreateFrame("Button", nil, f)
   gearBtn:SetWidth(18)
   gearBtn:SetHeight(18)
   gearBtn:SetPoint("RIGHT", close, "LEFT", -6, 0)
@@ -895,7 +895,7 @@ local function buildWindow()
   sl:SetText(T("SEARCH_LABEL", "Search:"))
   f.searchLabel = sl
 
-  local search = CreateFrame("EditBox", nil, f, "InputBoxTemplate")
+  local search = BBCreateFrame("EditBox", nil, f, "InputBoxTemplate")
   search:SetWidth(200)
   search:SetHeight(20)
   search:SetPoint("LEFT", sl, "RIGHT", 10, 0)
@@ -925,7 +925,7 @@ local function buildWindow()
   end)
 
   -- Linke Spalte: Berufe
-  local profPanel = CreateFrame("Frame", nil, f)
+  local profPanel = BBCreateFrame("Frame", nil, f)
   profPanel:SetWidth(150)
   profPanel:SetHeight(440)
   profPanel:SetPoint("TOPLEFT", f, "TOPLEFT", 16, -76)
@@ -933,7 +933,7 @@ local function buildWindow()
   f.profPanel = profPanel
 
   -- Mittlere Spalte: Stufen / Kategorien
-  local catPanel = CreateFrame("Frame", nil, f)
+  local catPanel = BBCreateFrame("Frame", nil, f)
   catPanel:SetWidth(196)
   catPanel:SetHeight(440)
   catPanel:SetPoint("TOPLEFT", f, "TOPLEFT", 172, -76)
@@ -941,7 +941,7 @@ local function buildWindow()
   f.catPanel = catPanel
 
   -- Rechte Spalte: Rezepte
-  local listPanel = CreateFrame("Frame", nil, f)
+  local listPanel = BBCreateFrame("Frame", nil, f)
   listPanel:SetWidth(408)
   listPanel:SetHeight(440)
   listPanel:SetPoint("TOPLEFT", f, "TOPLEFT", 374, -76)
@@ -967,7 +967,7 @@ local function buildWindow()
       f.gatherLabel = gl
       py = py + 14
     end
-    local b = CreateFrame("Button", nil, profPanel)
+    local b = BBCreateFrame("Button", nil, profPanel)
     b:SetWidth(138)
     b:SetHeight(26)
     b:SetPoint("TOPLEFT", profPanel, "TOPLEFT", 6, -py)
@@ -996,7 +996,7 @@ local function buildWindow()
 
   -- Kategoriebuttons (Pool)
   for i = 1, MAX_CATS do
-    local b = CreateFrame("Button", nil, catPanel)
+    local b = BBCreateFrame("Button", nil, catPanel)
     b:SetWidth(184)
     b:SetHeight(17)
     local hl = b:CreateTexture(nil, "HIGHLIGHT")
@@ -1017,7 +1017,7 @@ local function buildWindow()
 
   -- Rezeptzeilen
   for i = 1, ROWS do
-    local row = CreateFrame("Button", nil, listPanel)
+    local row = BBCreateFrame("Button", nil, listPanel)
     row:SetWidth(372)
     row:SetHeight(ROW_H)
     row:SetPoint("TOPLEFT", listPanel, "TOPLEFT", 6, -28 - (i - 1) * ROW_H)
@@ -1068,7 +1068,7 @@ local function buildWindow()
   end
 
   -- Scrollbalken + Mausrad
-  local sb = CreateFrame("Slider", "BCRAFT_BrowserScroll", listPanel)
+  local sb = BBCreateFrame("Slider", "BCRAFT_BrowserScroll", listPanel)
   sb:SetOrientation("VERTICAL")
   sb:SetPoint("TOPRIGHT", listPanel, "TOPRIGHT", -6, -26)
   sb:SetPoint("BOTTOMRIGHT", listPanel, "BOTTOMRIGHT", -6, 8)
@@ -1115,7 +1115,7 @@ local function buildWindow()
   stats:SetTextColor(0.6, 0.6, 0.6)
   f.stats = stats
 
-  local shareBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+  local shareBtn = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
   shareBtn:SetWidth(240)
   shareBtn:SetHeight(24)
   shareBtn:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -22, 12)
@@ -1140,7 +1140,7 @@ local function buildWindow()
 
   -- Reiter oben links: Katalog / Gildenbank
   local function tabButton(key, x)
-    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     b:SetWidth(96)
     b:SetHeight(22)
     b:SetPoint("TOPLEFT", f, "TOPLEFT", x, -14)
@@ -1153,7 +1153,7 @@ local function buildWindow()
 
   -- Gildenbank-Bedienelemente (liegen in der mittleren Spalte, solange der Reiter aktiv ist)
   local function modeButton(key, y)
-    local b = CreateFrame("Button", nil, catPanel, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", nil, catPanel, "UIPanelButtonTemplate")
     b:SetWidth(180)
     b:SetHeight(24)
     b:SetPoint("TOPLEFT", catPanel, "TOPLEFT", 8, -y)
@@ -1199,8 +1199,8 @@ function BCRAFT_RelocalizeCatalog()
   if not f then return end
   f.title:SetText(T("CAT_TITLE", "BananaCraft - Catalog"))
   f.searchLabel:SetText(T("SEARCH_LABEL", "Search:"))
-  getglobal("BCRAFT_BrowserCBCraftersText"):SetText(T("CAT_ONLY_CRAFTERS", "Only with crafters"))
-  getglobal("BCRAFT_BrowserCBOnlineText"):SetText(T("CAT_ONLY_ONLINE", "Only online"))
+  BBGetGlobal("BCRAFT_BrowserCBCraftersText"):SetText(T("CAT_ONLY_CRAFTERS", "Only with crafters"))
+  BBGetGlobal("BCRAFT_BrowserCBOnlineText"):SetText(T("CAT_ONLY_ONLINE", "Only online"))
   f.shareBtn:SetText(T("SHARE_BUTTON", "Share database with guild"))
   f.tabCatalog:SetText(T("TAB_CATALOG", "Catalog"))
   f.tabBank:SetText(T("TAB_BANK", "Guild bank"))
@@ -1259,6 +1259,11 @@ function BCRAFT_PlaceNextToCatalog(win, preferLeft)
   local screenW = UIParent:GetRight()
   local fl, fr = f:GetLeft(), f:GetRight()
   local w = win:GetWidth()
+  if BB_FOREVER and type(fl) == "number" and type(fr) == "number" and type(w) == "number" then
+    local fs = f:GetScale() or 1
+    fl, fr = fl * fs, fr * fs
+    w = w * (win:GetScale() or 1)
+  end
   win:ClearAllPoints()
   if type(screenW) ~= "number" or type(fr) ~= "number" or type(fl) ~= "number" or type(w) ~= "number" then
     win:SetPoint("TOPRIGHT", f, "TOPRIGHT", -14, -70)

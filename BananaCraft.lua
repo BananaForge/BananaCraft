@@ -64,7 +64,7 @@ local ADDON_NAME = "BananaCraft"
 local DB_NAME = "BananaCraftDB"
 local PREFIX = "BCRAFT0"
 local DEBUG = false  -- Debug messages OFF by default (use /bc debug to enable)
-local ADDON_VERSION = "3.1.1"  -- keep in sync with the .toc "## Version:" line
+local ADDON_VERSION = "3.1.2"  -- keep in sync with the .toc "## Version:" line
 BCRAFT_VERSION = ADDON_VERSION
 
 -- /bc versioncheck state (see startHashSync section for PING/PONG, this is
@@ -444,7 +444,7 @@ local function refreshOnlineCache(force)
     local numGuildMembers = GetNumGuildMembers()
     if numGuildMembers then
       for i = 1, numGuildMembers do
-        local guildName, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
+        local guildName, _, _, _, _, _, _, _, online = BBGuildRosterInfo(i)
         if guildName then
           OnlineCache[guildName] = (online == 1)
         end
@@ -579,12 +579,12 @@ end
 -- Send queue (throttle)
 -- -------------------------
 local SendQueue = {}
-local SendThrottle = CreateFrame("Frame")
+local SendThrottle = BBCreateFrame("Frame")
 SendThrottle:Hide()
 
 -- Broadcast Queue for sequential profession broadcasting
 local BroadcastQueue = {}
-local BroadcastTimer = CreateFrame("Frame")
+local BroadcastTimer = BBCreateFrame("Frame")
 BroadcastTimer:Hide()
 BroadcastTimer.elapsed = 0
 BroadcastTimer.delay = 2.0  -- 2 seconds between broadcasts
@@ -1014,7 +1014,7 @@ end
 -- -------------------------
 -- Delayed Scan Timer (MUST be after scan functions!)
 -- -------------------------
-local ScanTimer = CreateFrame("Frame")
+local ScanTimer = BBCreateFrame("Frame")
 ScanTimer:Hide()
 ScanTimer.elapsed = 0
 ScanTimer.delay = 0.5  -- 500ms delay
@@ -1082,7 +1082,7 @@ end
 -- cancels any pending rebuild and reschedules it 0.15s out, so a burst of
 -- keystrokes (or any other rapid trigger) collapses into a single refresh.
 -- -------------------------
-local UIRefreshTimer = CreateFrame("Frame")
+local UIRefreshTimer = BBCreateFrame("Frame")
 UIRefreshTimer:Hide()
 UIRefreshTimer.elapsed = 0
 UIRefreshTimer.delay = 0.15
@@ -1471,7 +1471,7 @@ end
 local SyncPinging = false
 local SyncBestPing = {}   -- SyncBestPing[profName] = { player = "...", updatedAt = <ts> }
 
-local SyncTimeoutTimer = CreateFrame("Frame")
+local SyncTimeoutTimer = BBCreateFrame("Frame")
 SyncTimeoutTimer:Hide()
 SyncTimeoutTimer.elapsed = 0
 SyncTimeoutTimer.delay = 2.0  -- same window GRO uses for ping replies
@@ -1623,6 +1623,7 @@ local function handleAddonMessage(prefix, text, distrib, sender)
     return
   end
   
+  if BB_FOREVER and sender then sender = string.gsub(sender, "%-.*$", "") end   -- Forever: "Name-Realm" -> "Name"
   -- Ignore own messages silently (BEFORE any debug output!)
   if sender == playerName() then 
     return
@@ -2142,7 +2143,7 @@ local BCRAFT_RecipeQuantity = 1  -- Default quantity
 
 function BCRAFT_ShowRecipePopup(data)
   if not BCRAFT_RecipePopup then
-    local pop = CreateFrame("Frame", "BCRAFT_RecipePopup", UIParent)
+    local pop = BBCreateFrame("Frame", "BCRAFT_RecipePopup", UIParent)
     BCRAFT_RecipePopup = pop
     tinsert(UISpecialFrames, "BCRAFT_RecipePopup")
     pop:SetWidth(400)  -- Wider for table layout
@@ -2166,7 +2167,7 @@ function BCRAFT_ShowRecipePopup(data)
     pop.title = title
 
     -- Recipe icon (top right, centered between title and content)
-    local icon = CreateFrame("Button", nil, pop)
+    local icon = BBCreateFrame("Button", nil, pop)
     icon:SetWidth(40)
     icon:SetHeight(40)
     icon:SetPoint("TOPRIGHT", pop, "TOPRIGHT", -60, -32)  -- More right spacing (-60), lower position (-32)
@@ -2205,7 +2206,7 @@ function BCRAFT_ShowRecipePopup(data)
       GameTooltip:Hide()
     end)
 
-    local close = CreateFrame("Button", nil, pop, "UIPanelCloseButton")
+    local close = BBCreateFrame("Button", nil, pop, "UIPanelCloseButton")
     close:SetPoint("TOPRIGHT", pop, "TOPRIGHT", -6, -6)
 
     -- STEP 3: Quantity EditBox
@@ -2214,7 +2215,7 @@ function BCRAFT_ShowRecipePopup(data)
     qtyLabel:SetText(BCRAFT_L.QUANTITY)
     pop.qtyLabelFS = qtyLabel
     
-    local qtyBox = CreateFrame("EditBox", "BCRAFT_QuantityBox", pop, "InputBoxTemplate")
+    local qtyBox = BBCreateFrame("EditBox", "BCRAFT_QuantityBox", pop, "InputBoxTemplate")
     qtyBox:SetWidth(60)
     qtyBox:SetHeight(20)
     qtyBox:SetPoint("LEFT", qtyLabel, "RIGHT", 10, 0)
@@ -2239,7 +2240,7 @@ function BCRAFT_ShowRecipePopup(data)
     
     qtyBox:SetScript("OnEscapePressed", function() this:ClearFocus() end)
 
-    local scrollBg = CreateFrame("Frame", nil, pop)
+    local scrollBg = BBCreateFrame("Frame", nil, pop)
     scrollBg:SetPoint("TOPLEFT", pop, "TOPLEFT", 18, -80)
     scrollBg:SetPoint("BOTTOMRIGHT", pop, "BOTTOMRIGHT", -38, 80)
     scrollBg:SetBackdrop({
@@ -2252,12 +2253,12 @@ function BCRAFT_ShowRecipePopup(data)
     
     -- Logo removed for clean background
 
-    local scroll = CreateFrame("ScrollFrame", "BCRAFT_RecipePopupScrollFrame", pop, "UIPanelScrollFrameTemplate")
+    local scroll = BBCreateFrame("ScrollFrame", "BCRAFT_RecipePopupScrollFrame", pop, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", scrollBg, "TOPLEFT", 8, -8)
     scroll:SetPoint("BOTTOMRIGHT", scrollBg, "BOTTOMRIGHT", -28, 8)
     pop.scroll = scroll
 
-    local content = CreateFrame("Frame", nil, scroll)
+    local content = BBCreateFrame("Frame", nil, scroll)
     content:SetWidth(320)
     content:SetHeight(400)
     scroll:SetScrollChild(content)
@@ -2280,7 +2281,7 @@ function BCRAFT_ShowRecipePopup(data)
     pop.missingSummary = missingSummary
 
     -- Whisper dropdown button (centered at bottom, no checkbox)
-    local whisperBtn = CreateFrame("Button", nil, pop, "UIPanelButtonTemplate")
+    local whisperBtn = BBCreateFrame("Button", nil, pop, "UIPanelButtonTemplate")
     whisperBtn:SetWidth(200)
     whisperBtn:SetHeight(24)
     whisperBtn:SetPoint("BOTTOM", pop, "BOTTOM", 0, 18)
@@ -2305,12 +2306,7 @@ function BCRAFT_ShowRecipePopup(data)
           end
           info.notCheckable = true
           info.func = function()
-            local editbox = DEFAULT_CHAT_FRAME.editBox or ChatFrameEditBox
-            if editbox then
-              editbox:SetText("/w " .. (crafter.contact or crafter.player) .. " ")
-              editbox:Show()
-              editbox:SetFocus()
-            end
+            BCOpenWhisper(crafter.contact or crafter.player)
           end
           table.insert(menu, info)
         end
@@ -2324,7 +2320,7 @@ function BCRAFT_ShowRecipePopup(data)
       
       -- Show dropdown menu with online crafters
       if tlen(menu) > 0 then
-        local dropdown = CreateFrame("Frame", "BCRAFT_WhisperMenu", pop, "UIDropDownMenuTemplate")
+        local dropdown = BBCreateFrame("Frame", "BCRAFT_WhisperMenu", pop, "UIDropDownMenuTemplate")
         UIDropDownMenu_Initialize(dropdown, function()
           for i = 1, tlen(menu) do
             UIDropDownMenu_AddButton(menu[i])
@@ -2619,7 +2615,7 @@ local function exportToCSV()
   
   -- Count lines
   local lineCount = 0
-  for _ in string.gfind(csv, "[^\n]+") do
+  for _ in BBgfind(csv, "[^\n]+") do
     lineCount = lineCount + 1
   end
   
@@ -2630,7 +2626,7 @@ local function exportToCSV()
   
   -- Create export popup with copyable text
   if not BCRAFT_ExportFrame then
-    local f = CreateFrame("Frame", "BCRAFT_ExportFrame", UIParent)
+    local f = BBCreateFrame("Frame", "BCRAFT_ExportFrame", UIParent)
     f:SetWidth(600)
     f:SetHeight(400)
     f:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
@@ -2661,12 +2657,12 @@ local function exportToCSV()
     f.info = info
     
     -- ScrollFrame for EditBox
-    local scroll = CreateFrame("ScrollFrame", "BCRAFT_ExportScroll", f, "UIPanelScrollFrameTemplate")
+    local scroll = BBCreateFrame("ScrollFrame", "BCRAFT_ExportScroll", f, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", f, "TOPLEFT", 20, -80)
     scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -40, 50)
     
     -- EditBox (copyable!)
-    local editBox = CreateFrame("EditBox", nil, scroll)
+    local editBox = BBCreateFrame("EditBox", nil, scroll)
     editBox:SetWidth(520)
     editBox:SetHeight(280)
     editBox:SetMultiLine(true)
@@ -2682,7 +2678,7 @@ local function exportToCSV()
     end)
     
     -- Close button
-    local closeBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local closeBtn = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     closeBtn:SetWidth(100)
     closeBtn:SetHeight(22)
     closeBtn:SetPoint("BOTTOM", f, "BOTTOM", 0, 15)
@@ -2953,7 +2949,7 @@ end
 local function showAltTextWindow(mode)
   local f = BCRAFT_AltFrame
   if not f then
-    f = CreateFrame("Frame", "BCRAFT_AltFrame", UIParent)
+    f = BBCreateFrame("Frame", "BCRAFT_AltFrame", UIParent)
     BCRAFT_AltFrame = f
     f:SetWidth(600)
     f:SetHeight(400)
@@ -2980,11 +2976,11 @@ local function showAltTextWindow(mode)
     f.info:SetWidth(540)
     f.info:SetJustifyH("CENTER")
 
-    local scroll = CreateFrame("ScrollFrame", "BCRAFT_AltScroll", f, "UIPanelScrollFrameTemplate")
+    local scroll = BBCreateFrame("ScrollFrame", "BCRAFT_AltScroll", f, "UIPanelScrollFrameTemplate")
     scroll:SetPoint("TOPLEFT", f, "TOPLEFT", 20, -90)
     scroll:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -40, 55)
 
-    local editBox = CreateFrame("EditBox", nil, scroll)
+    local editBox = BBCreateFrame("EditBox", nil, scroll)
     editBox:SetWidth(520)
     editBox:SetHeight(260)
     editBox:SetMultiLine(true)
@@ -2996,12 +2992,12 @@ local function showAltTextWindow(mode)
     editBox:SetScript("OnEscapePressed", function() BCRAFT_AltFrame:Hide() end)
     f.editBox = editBox
 
-    f.actionBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    f.actionBtn = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     f.actionBtn:SetWidth(170)
     f.actionBtn:SetHeight(24)
     f.actionBtn:SetPoint("BOTTOM", f, "BOTTOM", -95, 18)
 
-    local closeBtn = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local closeBtn = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     closeBtn:SetWidth(120)
     closeBtn:SetHeight(24)
     closeBtn:SetPoint("BOTTOM", f, "BOTTOM", 95, 18)
@@ -3103,6 +3099,20 @@ local function searchHasLinkFocus()
 end
 
 function BCRAFT_InstallLinkHook()
+  if BB_FOREVER then
+    if BCRAFT_LinkHooked or not hooksecurefunc then return end
+    BCRAFT_LinkHooked = true
+    local function onLink(text)
+      if issecretvalue and issecretvalue(text) then return end
+      if searchHasLinkFocus() then
+        local name = linkToSearchText(text)
+        if name then BCRAFT_ActiveSearchBox:SetText(name) end
+      end
+    end
+    pcall(hooksecurefunc, "ChatEdit_InsertLink", onLink)
+    if ChatFrameUtil and ChatFrameUtil.InsertLink then pcall(hooksecurefunc, ChatFrameUtil, "InsertLink", onLink) end
+    return
+  end
   if BCRAFT_LinkHooked or not ChatFrameEditBox then return end
   BCRAFT_LinkHooked = true
 
@@ -3152,7 +3162,7 @@ local function confirmAction(text, fn)
 end
 
 local function buildSettings()
-  local f = CreateFrame("Frame", "BCRAFT_SettingsFrame", UIParent)
+  local f = BBCreateFrame("Frame", "BCRAFT_SettingsFrame", UIParent)
   BCRAFT_SettingsFrame = f
   f:SetWidth(400)
   f:SetHeight(322)
@@ -3183,7 +3193,7 @@ local function buildSettings()
   end
 
   local function button(parent, key, w, x, y, fn)
-    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(24)
     b:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
@@ -3194,11 +3204,11 @@ local function buildSettings()
   end
 
   local function check(name, key, y, fn, x)
-    local cb = CreateFrame("CheckButton", name, f, "UICheckButtonTemplate")
+    local cb = BBCreateFrame("CheckButton", name, f, "UICheckButtonTemplate")
     cb:SetWidth(24)
     cb:SetHeight(24)
     cb:SetPoint("TOPLEFT", f, "TOPLEFT", x or 18, y)
-    local t = getglobal(name .. "Text")
+    local t = BBGetGlobal(name .. "Text")
     t:SetText(BCRAFT_L[key])
     table.insert(texts, { t, key })
     cb:SetScript("OnClick", function() fn(this:GetChecked() and true or false) end)
@@ -3210,14 +3220,14 @@ local function buildSettings()
   title:SetText(BCRAFT_L.SET_TITLE)
   table.insert(texts, { title, "SET_TITLE" })
 
-  local close = CreateFrame("Button", nil, f, "UIPanelCloseButton")
+  local close = BBCreateFrame("Button", nil, f, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", f, "TOPRIGHT", -6, -6)
 
   -- Sprache
   label("SET_LANG", 22, -54)
   f.langBtns = {}
   local function langBtn(code, text, x, w)
-    local b = CreateFrame("Button", nil, f, "UIPanelButtonTemplate")
+    local b = BBCreateFrame("Button", nil, f, "UIPanelButtonTemplate")
     b:SetWidth(w)
     b:SetHeight(22)
     b:SetPoint("TOPLEFT", f, "TOPLEFT", x, -50)
@@ -3271,7 +3281,7 @@ local function buildSettings()
   button(f, "BTN_VERSIONCHECK", 172, 206, -220, function() SlashCmdList["BCRAFT"]("versioncheck") end)
 
   -- Loeschen
-  local delDD = CreateFrame("Frame", "BCRAFT_DeleteDropDown", f, "UIDropDownMenuTemplate")
+  local delDD = BBCreateFrame("Frame", "BCRAFT_DeleteDropDown", f, "UIDropDownMenuTemplate")
   delDD:SetPoint("TOPLEFT", f, "TOPLEFT", 6, -246)
   local function delDDInit()
     local db = ensureDB()
@@ -3281,9 +3291,10 @@ local function buildSettings()
       local info = {}
       info.text = BCRAFT_ProfName(pname)
       info.value = pname
-      info.func = function()
-        local pn = this.value
-        UIDropDownMenu_SetText(BCRAFT_L.SET_DELETE_PROF, delDD)
+      info.arg1 = pname
+      info.func = function(self, a1)
+        local pn = BB_FOREVER and a1 or this.value
+        BCUIDDSetText(BCRAFT_L.SET_DELETE_PROF, delDD)
         confirmAction(string.format(BCRAFT_L.CONFIRM_DELETE_PROF, BCRAFT_ProfName(pn)), function()
           SlashCmdList["BCRAFT"]("delete " .. pn)
         end)
@@ -3292,8 +3303,8 @@ local function buildSettings()
     end
   end
   UIDropDownMenu_Initialize(delDD, delDDInit)
-  UIDropDownMenu_SetWidth(140, delDD)
-  UIDropDownMenu_SetText(BCRAFT_L.SET_DELETE_PROF, delDD)
+  BCUIDDSetWidth(140, delDD)
+  BCUIDDSetText(BCRAFT_L.SET_DELETE_PROF, delDD)
   f.delDD = delDD
   button(f, "BTN_DELETE_ALL", 172, 206, -248, function()
     confirmAction(BCRAFT_L.CONFIRM_DELETE_ALL, function()
@@ -3329,7 +3340,7 @@ local function buildSettings()
   end
 
   -- links: importierte Charaktere
-  local otherDD = CreateFrame("Frame", "BCRAFT_OtherAltsDropDown", f, "UIDropDownMenuTemplate")
+  local otherDD = BBCreateFrame("Frame", "BCRAFT_OtherAltsDropDown", f, "UIDropDownMenuTemplate")
   otherDD:SetPoint("TOPLEFT", f, "TOPLEFT", 6, -360)
   UIDropDownMenu_Initialize(otherDD, function()
     local db = ensureDB()
@@ -3361,11 +3372,11 @@ local function buildSettings()
       UIDropDownMenu_AddButton(info)
     end
   end)
-  UIDropDownMenu_SetWidth(150, otherDD)
+  BCUIDDSetWidth(150, otherDD)
   f.otherDD = otherDD
 
   -- rechts: Charaktere dieses Accounts
-  local sameDD = CreateFrame("Frame", "BCRAFT_SameAltsDropDown", f, "UIDropDownMenuTemplate")
+  local sameDD = BBCreateFrame("Frame", "BCRAFT_SameAltsDropDown", f, "UIDropDownMenuTemplate")
   sameDD:SetPoint("TOPLEFT", f, "TOPLEFT", 206, -360)
   UIDropDownMenu_Initialize(sameDD, function()
     local db = ensureDB()
@@ -3421,7 +3432,7 @@ local function buildSettings()
       end
     end
   end)
-  UIDropDownMenu_SetWidth(150, sameDD)
+  BCUIDDSetWidth(150, sameDD)
   f.sameDD = sameDD
 
   f:SetScript("OnShow", function() BCRAFT_RefreshSettings() end)
@@ -3439,7 +3450,7 @@ function BCRAFT_RefreshSettings(retext)
       local e = f.texts[i]
       e[1]:SetText(BCRAFT_L[e[2]])
     end
-    UIDropDownMenu_SetText(BCRAFT_L.SET_DELETE_PROF, f.delDD)
+    BCUIDDSetText(BCRAFT_L.SET_DELETE_PROF, f.delDD)
   end
 
   f.mmCB:SetChecked(db.settings.minimapButton == true)
@@ -3460,11 +3471,11 @@ function BCRAFT_RefreshSettings(retext)
   for _, data in pairs(db.characters) do
     if type(data) == "table" and data.imported then importedCount = importedCount + 1 end
   end
-  UIDropDownMenu_SetText(importedCount > 0 and string.format(BCRAFT_L.SET_DD_IMPORTED_N, importedCount) or BCRAFT_L.SET_DD_NONE, f.otherDD)
+  BCUIDDSetText(importedCount > 0 and string.format(BCRAFT_L.SET_DD_IMPORTED_N, importedCount) or BCRAFT_L.SET_DD_NONE, f.otherDD)
   if db.mainChar and db.characters[db.mainChar] then
-    UIDropDownMenu_SetText(string.format(BCRAFT_L.SET_DD_MAIN, db.mainChar), f.sameDD)
+    BCUIDDSetText(string.format(BCRAFT_L.SET_DD_MAIN, db.mainChar), f.sameDD)
   else
-    UIDropDownMenu_SetText("|cffff8800" .. BCRAFT_L.SET_DD_PICK .. "|r", f.sameDD)
+    BCUIDDSetText("|cffff8800" .. BCRAFT_L.SET_DD_PICK .. "|r", f.sameDD)
   end
 
   local contentEnd = 400
@@ -3510,6 +3521,16 @@ SlashCmdList["BCRAFT"] = function(input)
     BCRAFT_CheckMaterials()
     return
   end
+  if cmd == "scale" then
+    -- Fenstergroesse (Standard 1.25), nur im Forever-Client
+    if not (BB_FOREVER and BBApplyScale) then msg("scale: nur im Forever-Client") return end
+    local _, _, arg = string.find(input, "^%S+%s+(%S+)")
+    local v = arg and tonumber(arg)
+    if arg and string.lower(arg) == "reset" then ensureDB().uiScale = nil BBApplyScale("BananaCraftDB")
+    elseif v and v >= 0.8 and v <= 1.6 then ensureDB().uiScale = v BBApplyScale("BananaCraftDB") end
+    msg("scale: " .. BBScaleValue("BananaCraftDB") .. " (0.8-1.6, reset)")
+    return
+  end
 
   if cmd == "help" then
     msg(BCRAFT_L.CMD_HEADER)
@@ -3525,6 +3546,7 @@ SlashCmdList["BCRAFT"] = function(input)
     msg(BCRAFT_L.CMD_SCANBANK)
     msg(BCRAFT_L.CMD_EXPORT)
     msg(BCRAFT_L.CMD_DEBUG)
+    if BB_FOREVER then msg("/bc scale 0.8-1.6 | reset - Fenstergroesse (nur Forever)") end
     msg(BCRAFT_L.CMD_ABOUT)
     msg(BCRAFT_L.CMD_LANG)
     return
@@ -3680,7 +3702,7 @@ end
 -- Events
 -- -------------------------
 -- kleiner Timer fuer den Sammelberuf-Scan (nach Login und nach Skill-Aenderungen)
-local GatherTimer = CreateFrame("Frame")
+local GatherTimer = BBCreateFrame("Frame")
 GatherTimer:Hide()
 GatherTimer.elapsed = 0
 GatherTimer.delay = 3
@@ -3691,11 +3713,12 @@ GatherTimer:SetScript("OnUpdate", function()
   scanGathering()
 end)
 
-local eventFrame = CreateFrame("Frame")
+local eventFrame = BBCreateFrame("Frame")
 eventFrame:RegisterEvent("ADDON_LOADED")
 eventFrame:RegisterEvent("PLAYER_LOGIN")
 eventFrame:RegisterEvent("TRADE_SKILL_SHOW")  -- Only scan when window OPENS
 eventFrame:RegisterEvent("CRAFT_SHOW")         -- Only scan when window OPENS
+if BB_FOREVER then eventFrame:RegisterEvent("TRADE_SKILL_LIST_UPDATE") end   -- Forever: Liste wird nach dem Oeffnen nachgeladen
 eventFrame:RegisterEvent("CHAT_MSG_ADDON")
 eventFrame:RegisterEvent("BANKFRAME_OPENED")   -- Auto-scan bank
 eventFrame:RegisterEvent("GUILD_ROSTER_UPDATE") -- Keep online cache accurate
@@ -3791,7 +3814,7 @@ eventFrame:SetScript("OnEvent", function()
     -- Optionale Alt-Bestaetigung: als Alt eingeloggt meldet der Charakter kurz
     -- nach dem Login "ich bin Alt von <Main>" (eine kleine Nachricht)
     do
-      local confirmer = CreateFrame("Frame")
+      local confirmer = BBCreateFrame("Frame")
       confirmer.elapsed = 0
       confirmer:SetScript("OnUpdate", function()
         this.elapsed = this.elapsed + arg1
@@ -3806,7 +3829,7 @@ eventFrame:SetScript("OnEvent", function()
     return
   end
 
-  if event == "TRADE_SKILL_SHOW" then
+  if event == "TRADE_SKILL_SHOW" or (BB_FOREVER and event == "TRADE_SKILL_LIST_UPDATE") then
     scheduleScan("tradeskill")
     return
   end
@@ -3879,7 +3902,7 @@ function BCRAFT_ShowThanksFrame()
   local tf = BCRAFT_ThanksFrame
 
   if not tf then
-    tf = CreateFrame("Frame", "BCRAFT_ThanksFrame", UIParent)
+    tf = BBCreateFrame("Frame", "BCRAFT_ThanksFrame", UIParent)
     tf:SetWidth(340)
     tf:SetHeight(275)
     tf:SetPoint("CENTER", UIParent, "CENTER", 0, 40)
@@ -3901,7 +3924,7 @@ function BCRAFT_ShowThanksFrame()
     tt:SetText(BCRAFT_L.THANKS_TITLE)
     tf.titleFS = tt
 
-    local tclose = CreateFrame("Button", nil, tf, "UIPanelCloseButton")
+    local tclose = BBCreateFrame("Button", nil, tf, "UIPanelCloseButton")
     tclose:SetPoint("TOPRIGHT", tf, "TOPRIGHT", -6, -6)
 
     local body = tf:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -3918,7 +3941,7 @@ function BCRAFT_ShowThanksFrame()
     tf.nameLabelFS = nameLabel
 
     -- Selectable box so the name can be copied with Ctrl+C
-    local nameBox = CreateFrame("EditBox", nil, tf, "InputBoxTemplate")
+    local nameBox = BBCreateFrame("EditBox", nil, tf, "InputBoxTemplate")
     nameBox:SetWidth(150)
     nameBox:SetHeight(20)
     nameBox:SetPoint("LEFT", nameLabel, "RIGHT", 12, 0)
@@ -3941,7 +3964,7 @@ function BCRAFT_ShowThanksFrame()
     tf.hint = hint
 
     -- Fills the recipient field when a mailbox is open
-    local mailBtn = CreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
+    local mailBtn = BBCreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
     mailBtn:SetWidth(150)
     mailBtn:SetHeight(24)
     mailBtn:SetPoint("BOTTOMLEFT", tf, "BOTTOMLEFT", 24, 22)
@@ -3964,7 +3987,7 @@ function BCRAFT_ShowThanksFrame()
     end)
     tf.mailBtn = mailBtn
 
-    local okBtn = CreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
+    local okBtn = BBCreateFrame("Button", nil, tf, "UIPanelButtonTemplate")
     okBtn:SetWidth(110)
     okBtn:SetHeight(24)
     okBtn:SetPoint("BOTTOMRIGHT", tf, "BOTTOMRIGHT", -24, 22)
@@ -4016,6 +4039,7 @@ function BCRAFT_MinimapButton_UpdatePosition()
   local db = ensureDB()
   local a = math.rad(db.settings.minimapButtonPos or 315)
   local radius = db.settings.minimapButtonRadius or 80
+  if BB_FOREVER and Minimap and Minimap.GetWidth then radius = Minimap:GetWidth() / 2 + 10 end
   b:ClearAllPoints()
   b:SetPoint("CENTER", Minimap, "CENTER", math.cos(a) * radius, math.sin(a) * radius)
 end
@@ -4055,7 +4079,7 @@ function BCRAFT_MinimapButton_Init()
   end
 
   if not BCRAFT_MinimapButtonFrame then
-    local b = CreateFrame("Button", "BCRAFT_MinimapButtonFrame", Minimap)
+    local b = BBCreateFrame("Button", "BCRAFT_MinimapButtonFrame", Minimap)
     b:SetWidth(33)
     b:SetHeight(33)
     b:SetFrameStrata("MEDIUM")
@@ -4066,15 +4090,25 @@ function BCRAFT_MinimapButton_Init()
 
     local icon = b:CreateTexture(nil, "BACKGROUND")
     icon:SetTexture(MINIMAP_ICON)
-    icon:SetWidth(24)
-    icon:SetHeight(24)
-    icon:SetPoint("CENTER", b, "CENTER", 0, 1)
-    b.icon = icon
-
     local border = b:CreateTexture(nil, "OVERLAY")
     border:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
-    border:SetWidth(56)
-    border:SetHeight(56)
+    if BB_FOREVER then
+      -- Forever: Rahmen 50x50, Symbol 19x19 bei (6,-6)
+      b:SetWidth(31)
+      b:SetHeight(31)
+      icon:SetWidth(19)
+      icon:SetHeight(19)
+      icon:SetPoint("TOPLEFT", b, "TOPLEFT", 6, -6)
+      border:SetWidth(50)
+      border:SetHeight(50)
+    else
+      icon:SetWidth(24)
+      icon:SetHeight(24)
+      icon:SetPoint("CENTER", b, "CENTER", 0, 1)
+      border:SetWidth(56)
+      border:SetHeight(56)
+    end
+    b.icon = icon
     border:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 
     b:SetScript("OnClick", function() BCRAFT_MinimapButton_OnClick(arg1) end)
